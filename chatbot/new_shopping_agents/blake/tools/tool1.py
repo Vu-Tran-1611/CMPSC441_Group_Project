@@ -7,41 +7,37 @@
 
 #  How to log in (needed by all 3 cart tools)
 # The cart APIs change a real shopper's cart on the website, so each call must say whose cart it is.
-# 1. Create a shopper account on {LARAVEL_PUBLIC_URL} (Register) - use a test account, not a personal one.
-# 2. Call the token API below once with that email and password. It returns a token that only works for the cart
-#    and expires after 24 hours (then call it again). Max 5 calls per minute.
-# 3. Send the token in the header of every cart call:  "Authorization": f"Bearer {token}"
-# Put the email and password in the root .env (e.g. CART_TEST_EMAIL, CART_TEST_PASSWORD), never in code.
+# You get a cart token once with Postman, save it in the root .env, and every cart call reads it from there.
+# The token only works for the cart and expires after 24 hours (then get a new one the same way).
 #
-# Token API
-# Endpoint: POST {LARAVEL_API_URL}/api/ai/cart/token
+# 1. Create an account on the website ({LARAVEL_PUBLIC_URL}, Sign up).
+# 2. In Postman, create a new request:
+#      Method:   POST
+#      URL:      {LARAVEL_API_URL}/api/ai/cart/token
+#      Headers:  Accept: application/json
+#      Body:     raw -> JSON
+#                {"email": "your-account-email", "password": "your-account-password"}
+#    (form-data also works, but make sure no value ends with a new line, shown as ↵ in Postman)
+#    Click Send. The response looks like this:
+#      {
+#        "success": true,
+#        "token": "12|kQ7...",
+#        "token_type": "Bearer",
+#        "expires_at": "2026-11-30T22:36:45+00:00",
+#        "user": {"id": 1186, "name": "Cart Test"}
+#      }
+#    Wrong email or password returns status 401: {"success": false, "error": "invalid_credentials", ...}
+#    Max 5 tries per minute. Each new token replaces the old one.
+# 3. Copy the whole token (with the number and "|") into the root .env:
+#      CART_API_TOKEN = 12|kQ7...
+#    Never put the token in code or commit your .env.
+# 4. In your tools, read it from .env and send it in the header of every cart call:
+#      token = os.getenv("CART_API_TOKEN")
+#      headers = {"Accept": "application/json", "Authorization": f"Bearer {token}"}
 #
-# Parameters: Required   Description
-# email:       Yes       Email of a shopper account
-# password:    Yes       Password of that account
-#
-# response = requests.post(
-#     f"{LARAVEL_API_URL}/api/ai/cart/token",
-#     json={"email": os.getenv("CART_TEST_EMAIL"), "password": os.getenv("CART_TEST_PASSWORD")},
-#     headers={"Accept": "application/json"},
-#     timeout=10,
-# )
-# token = response.json()["token"]
-#
-# jsonResponse
-# {
-#   "success": true,
-#   "token": "12|kQ7...",
-#   "token_type": "Bearer",
-#   "expires_at": "2026-11-30T22:36:45+00:00",
-#   "user": {"id": 1186, "name": "Cart Test"}
-# }
-#
-# Wrong email or password -> status 401:
-# {"success": false, "error": "invalid_credentials", "message": "The email or password is wrong."}
-#
-# Any cart call without a valid token (missing or expired) -> status 401:
+# Any cart call with a missing or expired token returns status 401:
 # {"message": "Unauthenticated."}
+# When that happens, repeat step 2 and replace CART_API_TOKEN in .env.
 
 
 
