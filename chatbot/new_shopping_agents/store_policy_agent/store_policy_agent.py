@@ -10,7 +10,7 @@ from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
 
 from chatbot.new_shopping_agents.llm import get_chat_model
-from chatbot.new_shopping_agents.store_policy.tools.retrieve_store_policies import retrieve_store_policies
+from chatbot.new_shopping_agents.store_policy_agent.tools.retrieve_store_policies import retrieve_store_policies
 
 SYSTEM_PROMPT = (
     "You are the Store Policy Agent of an ecommerce store. "

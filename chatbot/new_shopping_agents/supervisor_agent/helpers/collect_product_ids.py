@@ -1,6 +1,6 @@
 from langchain_core.messages import ToolMessage
 
-from chatbot.new_shopping_agents.supervisor.tools.delegate_to_product_search_agent import delegate_to_product_search_agent
+from chatbot.new_shopping_agents.supervisor_agent.tools.delegate_to_product_search_agent import delegate_to_product_search_agent
 
 
 # Collect one artifact field from the product search delegate's results, without duplicates

@@ -1,6 +1,6 @@
 from langchain.tools import tool
 
-from chatbot.new_shopping_agents.product_search.run_product_search_agent import run_product_search_agent
+from chatbot.new_shopping_agents.product_search_agent.run_product_search_agent import run_product_search_agent
 
 
 @tool(response_format="content_and_artifact")

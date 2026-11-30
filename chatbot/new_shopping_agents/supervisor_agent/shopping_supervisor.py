@@ -11,8 +11,8 @@ from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain_core.messages import HumanMessage
 
 from chatbot.new_shopping_agents.llm import get_chat_model
-from chatbot.new_shopping_agents.supervisor.tools.delegate_to_product_search_agent import delegate_to_product_search_agent
-from chatbot.new_shopping_agents.supervisor.tools.delegate_to_store_policy_agent import delegate_to_store_policy_agent
+from chatbot.new_shopping_agents.supervisor_agent.tools.delegate_to_product_search_agent import delegate_to_product_search_agent
+from chatbot.new_shopping_agents.supervisor_agent.tools.delegate_to_store_policy_agent import delegate_to_store_policy_agent
 
 MAX_DELEGATIONS = 4
 

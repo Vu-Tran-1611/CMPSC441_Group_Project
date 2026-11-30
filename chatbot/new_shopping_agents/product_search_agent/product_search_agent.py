@@ -17,8 +17,8 @@ from langchain.agents.structured_output import ToolStrategy
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
 
-from chatbot.new_shopping_agents.product_search.helpers.catalog_filters import format_catalog_filters, get_catalog_filters
-from chatbot.new_shopping_agents.product_search.tools.search_products import search_products
+from chatbot.new_shopping_agents.product_search_agent.helpers.catalog_filters import format_catalog_filters, get_catalog_filters
+from chatbot.new_shopping_agents.product_search_agent.tools.search_products import search_products
 from chatbot.new_shopping_agents.llm import get_chat_model
 
 SYSTEM_PROMPT = """You are the Product Search Agent of an ecommerce store.

@@ -1,6 +1,6 @@
 from langchain.tools import tool
 
-from chatbot.new_shopping_agents.store_policy.run_store_policy_agent import run_store_policy_agent
+from chatbot.new_shopping_agents.store_policy_agent.run_store_policy_agent import run_store_policy_agent
 
 
 @tool

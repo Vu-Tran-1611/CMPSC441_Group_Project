@@ -1,6 +1,6 @@
 from langchain_core.messages import HumanMessage
 
-from chatbot.new_shopping_agents.store_policy.store_policy_agent import build_store_policy_agent
+from chatbot.new_shopping_agents.store_policy_agent.store_policy_agent import build_store_policy_agent
 
 
 # Answer a store policy question and return the agent's final message

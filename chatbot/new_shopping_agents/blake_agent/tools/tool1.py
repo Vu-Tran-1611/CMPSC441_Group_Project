@@ -8,7 +8,7 @@
 #  How to log in (needed by all 3 cart tools)
 # The cart APIs change a real shopper's cart on the website, so each call must say whose cart it is.
 # You get a cart token once with Postman, save it in the root .env, and every cart call reads it from there.
-# The token only works for the cart and expires after 24 hours (then get a new one the same way).
+# The token only works for the cart and expires after 7 days (then get a new one the same way).
 #
 # 1. Create an account on the website ({LARAVEL_PUBLIC_URL}, Sign up).
 # 2. In Postman, create a new request:
