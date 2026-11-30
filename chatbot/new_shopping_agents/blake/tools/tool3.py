@@ -15,12 +15,15 @@
 # cart_item_id:   Yes        In the URL. The row to change, from the Get Cart API.
 # quantity:       No         How many to take away. Leave it out (or send the full quantity or more) to remove the whole row.
 
-# See two examples below:
+# See two examples below. Both use this cart from the Get Cart API (tool1.py):
+#   cart_item_id 1 = Nestle Ready Meal Bento Box, quantity 3
+#   cart_item_id 2 = Under Armour Hoodie With Cap, quantity 1
 #
-# Lower the quantity by 1
+# Lower the Bento Box quantity by 2 (3 -> 1)
+# cart_item_id = 1    # which row, taken from the Get Cart API
 # response = requests.delete(
-#     f"{LARAVEL_API_URL}/api/ai/cart/items/1",
-#     params={"quantity": 1},
+#     f"{LARAVEL_API_URL}/api/ai/cart/items/{cart_item_id}",
+#     params={"quantity": 2},    # how many to take away
 #     headers={"Accept": "application/json", "Authorization": f"Bearer {token}"},
 #     timeout=10,
 # )
@@ -32,16 +35,17 @@
 # {
 #   "success": true,
 #   "removed": false,
-#   "message": "Lowered the quantity to 2.",
-#   "item": {"cart_item_id": 1, "product_id": 5, "name": "Nestle Ready Meal Bento Box", "variants": {}, "quantity": 2, "unit_price": 7, "line_total": 14, ...},
-#   "cart": {"count": 2, "total_quantity": 3, "subtotal": 56}
+#   "message": "Lowered the quantity to 1.",
+#   "item": {"cart_item_id": 1, "product_id": 5, "name": "Nestle Ready Meal Bento Box", "variants": {}, "quantity": 1, "unit_price": 7, "line_total": 7, ...},
+#   "cart": {"count": 2, "total_quantity": 2, "subtotal": 49}
 # }
 
 
 
-# Remove the whole row
+# Remove the whole Bento Box row (no quantity sent)
+# cart_item_id = 1
 # response = requests.delete(
-#     f"{LARAVEL_API_URL}/api/ai/cart/items/1",
+#     f"{LARAVEL_API_URL}/api/ai/cart/items/{cart_item_id}",
 #     headers={"Accept": "application/json", "Authorization": f"Bearer {token}"},
 #     timeout=10,
 # )
