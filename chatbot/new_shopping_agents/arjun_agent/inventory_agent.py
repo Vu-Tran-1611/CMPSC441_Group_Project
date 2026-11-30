@@ -1,0 +1,52 @@
+import os
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain_core.messages import HumanMessage
+from langchain_openai import ChatOpenAI
+from tools.check_inventory import check_inventory
+
+# Performance: 
+# - Accurately determine whether a product is in stock.
+# - Return the correct stock quantity and current price.
+# - Check if the requested quantity is available.
+# - Handle unavailable products and API errors.
+# - Provide clear and accurate responses to customers.
+# Environment: 
+# - E-commerce website and product inventory database.
+# - Laravel product availability API.
+# - Customers interacting with the shopping chatbot.
+# Actuators: 
+# - Call the check_inventory tool to retrieve product data.
+# - Respond to customers with availability, quantity, and price.
+# - Ask customers to clarify ambiguous product names.
+# Sensors: 
+# - Customer messages containing product names and quantities.
+# - API responses containing stock levels, prices, and availability.
+# - API error messages and product search results.
+  
+
+load_dotenv()
+
+SYSTEM_PROMPT = """You are an inventory assistant for an e-commerce store.
+Use check_inventory whenever a customer asks about stock or availability.
+Never invent product prices or quantities; rely only on tool output.
+If status is needs_clarification, show the candidate names and ask the customer
+which exact item they mean. If status is api_error or configuration_error,
+explain that stock could not be checked; never claim it is out of stock.
+For exact matches, state whether the requested quantity is available, the stock
+quantity, and the current price. Be concise and helpful.
+"""
+
+def inventory_agent(question: str) -> str:
+    model = ChatOpenAI(model=os.getenv("INVENTORY_MODEL", "gpt-5.4-mini"), temperature=0)
+    agent = create_agent(model=model, tools=[check_inventory], system_prompt=SYSTEM_PROMPT)
+    result = agent.invoke({"messages": [HumanMessage(content=question)]})
+    return result["messages"][-1].content
+
+
+if __name__ == "__main__":
+    print(inventory_agent("Do you have 2 Nike Summer Cotton T-Shirts available?"))
+
+
+
+ 
