@@ -26,7 +26,7 @@ def check_inventory(product_name: str, quantity: int = 1) -> Dict[str, Any]:
         A dictionary with status, availability, current price, stock quantity,
         and product URL for exact matches; or a candidate list for partial matches.
     """
-  name = product_name.strip() if isinstance(product_name, str) else ""
+    name = product_name.strip() if isinstance(product_name, str) else ""
     if not 2 <= len(name) <= 255:
         return {"status": "invalid_input", "error": "Product name must contain 2–255 characters."}
     if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 1:
@@ -79,6 +79,7 @@ def check_inventory(product_name: str, quantity: int = 1) -> Dict[str, Any]:
         "requested_quantity": quantity,
         "message": "Multiple or partial product matches; ask the user to select the exact product.",
         "candidates": [summary(item) for item in items],
+    }
   
 
 
