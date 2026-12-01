@@ -5,26 +5,23 @@ import requests
 from dotenv import load_dotenv
 from langchain.tools import tool
 
-
- 
 load_dotenv()
+
 
 @tool
 def check_inventory(product_name: str, quantity: int = 1) -> Dict[str, Any]:
-    """Check whether the requested quantity of a store product is available.
+    """Check the availability and current price of an e-commerce product.
 
-    Search by the product's customer-visible name, not its internal ID.
-    Exact matches are checked automatically. Partial matches are returned as
-    candidates; ask the customer which product they mean before claiming one
-    particular candidate is the requested item.
+    Exact product-name matches are checked automatically. For partial matches,
+    return the matching candidates so the customer can choose the right item.
 
     Args:
-        product_name: Product name or name fragment (2–255 characters).
-        quantity: Number of units the customer wants (positive integer).
+        product_name: Customer-visible product name or fragment (2–255 characters).
+        quantity: Positive integer number of units requested (default 1).
 
     Returns:
-        A dictionary with status, availability, current price, stock quantity,
-        and product URL for exact matches; or a candidate list for partial matches.
+        Inventory status, requested quantity, stock level, current price and
+        product link for exact matches, or a list of candidates for partial matches.
     """
     name = product_name.strip() if isinstance(product_name, str) else ""
     if not 2 <= len(name) <= 255:
@@ -50,34 +47,42 @@ def check_inventory(product_name: str, quantity: int = 1) -> Dict[str, Any]:
 
     if not isinstance(payload, dict) or payload.get("success") is not True:
         return {"status": "api_error", "error": "Unexpected inventory API response."}
-    items = payload.get("data", [])
-    if not payload.get("found") or not items:
-        return {"status": "not_found", "product_name": name, "available": False, "message": "No matching product was found."}
 
-    def summary(item):
+    items = payload.get("data")
+    if not isinstance(items, list):
+        return {"status": "api_error", "error": "Invalid product data returned by API."}
+    if not payload.get("found") or not items:
+        return {"status": "not_found", "product_name": name, "available": False,
+                "message": "No matching product was found."}
+
+    def summary(item: dict) -> dict:
         stock = item.get("qty")
         return {
             "product_name": item.get("name"),
             "stock_quantity": stock,
             "current_price": item.get("current_price"),
             "product_url": item.get("url"),
-            "available": isinstance(stock, (int, float)) and stock >= quantity,
+            "available": isinstance(stock, (int, float)) and not isinstance(stock, bool)
+                         and stock >= quantity,
         }
 
-    if payload.get("match_type") == "exact" and len(items) >= 1:
+    if not all(isinstance(item, dict) for item in items):
+        return {"status": "api_error", "error": "Invalid product data returned by API."}
+
+    if payload.get("match_type") == "exact":
         record = summary(items[0])
+        if record["stock_quantity"] is None or record["current_price"] is None:
+            return {"status": "api_error", "error": "Missing inventory data for this product."}
         return {
             "status": "in_stock" if record["available"] else "insufficient_stock",
-            "requested_quantity": quantity,
-            **record,
+            "requested_quantity": quantity, **record,
         }
 
-    # Partial matches are ambiguous: don't pretend the first result is the right product.
     return {
         "status": "needs_clarification",
         "requested_name": name,
         "requested_quantity": quantity,
-        "message": "Multiple or partial product matches; ask the user to select the exact product.",
+        "message": "Partial product name match; ask the customer to select the exact product.",
         "candidates": [summary(item) for item in items],
     }
 
