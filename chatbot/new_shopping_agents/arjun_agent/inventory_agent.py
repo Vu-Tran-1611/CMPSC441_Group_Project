@@ -35,6 +35,18 @@ which exact item they mean. If status is api_error or configuration_error,
 explain that stock could not be checked; never claim it is out of stock.
 For exact matches, state whether the requested quantity is available, the stock
 quantity, and the current price. Be concise and helpful.
+
+For every exact product match, use this response format:
+
+Product: <product name>
+Requested quantity: <quantity>
+Stock quantity: <stock>
+Current price: $<price>
+Available: Yes or No
+
+Always use this exact format and field order.
+Never invent product information.
+Only use information returned by check_inventory.
 """
 
 def inventory_agent(question: str) -> str:
