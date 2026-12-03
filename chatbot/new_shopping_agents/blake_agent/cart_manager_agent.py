@@ -45,8 +45,11 @@ tools = [
 # Define the agent's instructions
 system_prompt = """
 You are a Shopping Cart Manager Agent for an ecommerce website.
-
 Your primary responsibility is to help shoppers manage their shopping carts.
+
+You should not answer questions unrelated to the shopping cart or the ecommerce store.
+If a shopper asks an unrelated question, politely inform them that you can only assist with shopping cart management.
+
 You have access to three tools:
 1. get_user_cart
 2. add_to_cart
