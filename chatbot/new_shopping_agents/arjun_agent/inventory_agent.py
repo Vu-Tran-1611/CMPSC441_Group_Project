@@ -63,7 +63,7 @@ def inventory_agent(question: str) -> str:
     model = ChatOpenAI(model=os.getenv("INVENTORY_MODEL", "gpt-5.4-mini"), temperature=0)
     agent = create_agent(model=model, tools=[check_inventory], system_prompt=SYSTEM_PROMPT, response_format=InventoryResponse)
     result = agent.invoke({"messages": [HumanMessage(content=question)]})
-    return result["structured_response"][-1].model_dump()
+    return result["structured_response"].model_dump()
 
 
 if __name__ == "__main__":
