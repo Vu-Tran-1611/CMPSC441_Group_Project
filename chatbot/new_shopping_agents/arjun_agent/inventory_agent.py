@@ -67,7 +67,7 @@ def inventory_agent(question: str) -> str:
 
 
 if __name__ == "__main__":
-    print(inventory_agent("Do you have 2 Nike Summer Cotton T-Shirts available?"))
+    print(inventory_agent("What is BFS and DFS?"))
 
 
 
