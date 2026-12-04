@@ -4,6 +4,16 @@ from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from tools.check_inventory import check_inventory
+from pydantic import BaseModel, Field
+from typing import Optional
+
+class InventoryResponse(BaseModel):
+    product_name: Optional[str] = None
+    requested_quantity: Optional[int] = None
+    stock_quantity: Optional[int] = None
+    current_price: Optional[float] = None
+    available: Optional[bool] = None
+    message: str = Field(description="Inventory result or explanation")
 
 # Performance: 
 # - Accurately determine whether a product is in stock.
@@ -51,9 +61,9 @@ Only use information returned by check_inventory.
 
 def inventory_agent(question: str) -> str:
     model = ChatOpenAI(model=os.getenv("INVENTORY_MODEL", "gpt-5.4-mini"), temperature=0)
-    agent = create_agent(model=model, tools=[check_inventory], system_prompt=SYSTEM_PROMPT)
+    agent = create_agent(model=model, tools=[check_inventory], system_prompt=SYSTEM_PROMPT, response_format=InventoryResponse)
     result = agent.invoke({"messages": [HumanMessage(content=question)]})
-    return result["messages"][-1].content
+    return result["structured_response"][-1].model_dump()
 
 
 if __name__ == "__main__":
