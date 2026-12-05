@@ -88,7 +88,6 @@ def _read_tool_result(message: ToolMessage) -> Optional[dict]:
 
 
 def _format_result(tool_name: str, data: dict) -> dict:
-    """Build trustworthy output from the tool, not from model-generated values."""
     status = data.get("status")
     source = data.get("source") if tool_name == "check_restock_date" else None
 
@@ -195,8 +194,6 @@ def inventory_agent(question: str) -> dict:
         except GraphRecursionError:
             return InventoryResponse(message="I couldn't complete the inventory check.").model_dump()
 
-    # The response_format is registered as requested, but verified tool outputs
-    # remain the sole source of factual stock/restock data.
     for message in reversed(result["messages"]):
         if isinstance(message, ToolMessage) and message.name in ("check_inventory", "check_restock_date"):
             data = _read_tool_result(message)
