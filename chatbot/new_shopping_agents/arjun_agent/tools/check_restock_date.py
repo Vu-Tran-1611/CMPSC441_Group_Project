@@ -2,6 +2,103 @@
 # You may need seperate files for different tools 
 # Build your tool here   
 
+import os
+from pathlib import Path
+from typing import Any, Dict, Optional
+
+import requests
+from dotenv import load_dotenv
+from langchain.tools import tool
+
+
+
+load_dotenv(Path(__file__).resolve().parents[4] / ".env")
+
+@tool
+def check_restock_date(
+    product_name: str = "", quantity: int = 1, product_id: Optional[int] = None
+) -> Dict[str, Any]:
+    """Check a store product's next scheduled restock and incoming quantity.
+
+    Provide the product name, or a product ID for an unambiguous lookup.
+    Restock dates are returned only when the store API reports a schedule.
+
+    Args:
+        product_name: Product name or search phrase; optional with product_id.
+        quantity: Requested units, 1 through 1000 (default 1).
+        product_id: Exact store product ID; optional when a name is supplied.
+    """
+    if type(quantity) is not int or not 1 <= quantity <= 1000:
+        return {"status": "invalid_input", "message": "Quantity must be between 1 and 1000."}
+
+    name = product_name.strip() if isinstance(product_name, str) else ""
+    if product_id is not None:
+        if type(product_id) is not int or product_id <= 0:
+            return {"status": "invalid_input", "message": "Product ID must be a positive integer."}
+        params = {"product_id": product_id, "quantity": quantity}
+    else:
+        if not 2 <= len(name) <= 255:
+            return {"status": "invalid_input", "message": "Product name must contain 2–255 characters."}
+        params = {"name": name, "quantity": quantity, "limit": 5}
+
+    base_url = (os.getenv("LARAVEL_API_URL") or "").rstrip("/")
+    if not base_url:
+        return {"status": "configuration_error", "message": "LARAVEL_API_URL is not configured."}
+
+    try:
+        response = requests.get(
+            f"{base_url}/api/ai/products/restock",
+            params=params,
+            headers={"Accept": "application/json"},
+            timeout=10,
+        )
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, ValueError) as error:
+        return {"status": "api_error", "message": f"Restock lookup failed: {type(error).__name__}"}
+
+    if not isinstance(payload, dict) or payload.get("success") is not True:
+        return {"status": "api_error", "message": "Unexpected restock API response."}
+    items = payload.get("data")
+    if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
+        return {"status": "api_error", "message": "Invalid product data returned by API."}
+    if not payload.get("found") or not items:
+        return {"status": "not_found", "product_name": name or None, "message": "No matching product was found.", "source": "api"}
+
+    if payload.get("match_type") != "exact" or len(items) != 1:
+        return {
+            "status": "needs_clarification",
+            "requested_name": name or None,
+            "requested_quantity": quantity,
+            "candidates": [
+                {"product_id": item.get("product_id"), "product_name": item.get("name")}
+                for item in items
+            ],
+            "message": "Please select the exact product.",
+            "source": "api",
+        }
+
+    item = items[0]
+    restock = item.get("restock")
+    if restock is not None and not isinstance(restock, dict):
+        return {"status": "api_error", "message": "Invalid restock data returned by API."}
+    if restock is not None and (not restock.get("expected_date") or type(restock.get("quantity")) is not int):
+        return {"status": "api_error", "message": "Incomplete restock information returned by API."}
+
+    return {
+        "status": "restock_scheduled" if restock is not None else "no_restock_scheduled",
+        "product_id": item.get("product_id"),
+        "product_name": item.get("name"),
+        "requested_quantity": item.get("requested_quantity", quantity),
+        "current_stock": item.get("current_stock"),
+        "enough_in_stock": item.get("enough_in_stock"),
+        "estimated_restock_date": restock["expected_date"] if restock else None,
+        "expected_restock_quantity": restock["quantity"] if restock else None,
+        "enough_after_restock": item.get("enough_after_restock"),
+        "product_url": item.get("url"),
+        "message": item.get("message") or ("Next scheduled restock found." if restock else "No restock is scheduled for this product."),
+        "source": "api",
+    }
 
 
 
