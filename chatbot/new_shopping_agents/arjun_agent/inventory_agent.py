@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from tools.check_inventory import check_inventory
 from tools.check_restock_date import check_restock_date
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 load_dotenv(PROJECT_ROOT / ".env")
 
 
@@ -28,6 +28,10 @@ class InventoryResponse(BaseModel):
     estimated_restock_date: Optional[str] = None
     expected_restock_quantity: Optional[int] = None
     source: Optional[str] = None
+    product_id: Optional[int] = None
+    enough_in_stock: Optional[bool] = None
+    enough_after_restock: Optional[bool] = None
+    product_url: Optional[str] = None
     message: str = Field(description="Inventory result or explanation")
 
 
@@ -39,7 +43,8 @@ Only help with product stock, availability, prices, and restock information.
 - Extract the product name and quantity (default quantity: 1).
 - Never invent product information; use only tool results.
 - Ask which product the customer means when multiple products match.
-- Clearly identify restock results as simulated data until the real API is ready.
+- Report restock dates only when the store API confirms a scheduled delivery.
+- If multiple products match, ask for clarification before reporting restock details.
 - Explain tool failures without claiming a product is out of stock.
 - Decline unrelated requests without calling a tool.
 
@@ -108,9 +113,7 @@ def _format_result(tool_name: str, data: dict) -> dict:
         if status == "restock_scheduled":
             message = f"Estimated restock: {date}; incoming quantity: {incoming}."
         else:
-            message = "No restock is currently scheduled in the sample data."
-        if source == "mock":
-            message += " This is simulated data, not a confirmed store update."
+            message = "No restock is currently scheduled for this product."
         return response(
             message,
             product_name=data.get("product_name"),
@@ -118,6 +121,10 @@ def _format_result(tool_name: str, data: dict) -> dict:
             stock_quantity=data.get("current_stock"),
             estimated_restock_date=date,
             expected_restock_quantity=incoming,
+            product_id=data.get("product_id"),
+            enough_in_stock=data.get("enough_in_stock"),
+            enough_after_restock=data.get("enough_after_restock"),
+            product_url=data.get("product_url"),
         )
 
     if status not in ("in_stock", "out_of_stock", "insufficient_stock"):
@@ -174,12 +181,10 @@ if __name__ == "__main__":
     tests = [
         "Can you help me plan a vacation?",
         "Do you have 2 Nike Summer Cotton T-Shirt available?",
-        "When will Demo Wireless Headphones be restocked?",
-        "When will Demo Cotton Hoodie be restocked?",
+        "When will Apple iPhone 16 Pro Max Smartphone be restocked?",
+        "When will Samsung Galaxy S25 Ultra Smartphone be restocked?",
+        "When will Takis Fuego Rolled Tortilla Chips be restocked?",
     ]
     for question in tests:
         print(f"\nQuestion: {question}")
         print(inventory_agent(question))
-
-
- 
