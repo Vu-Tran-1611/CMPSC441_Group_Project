@@ -214,5 +214,5 @@ if __name__ == "__main__":
         "What is the capital of France?",
         "Do you have 2 Nike Summer Cotton T-Shirt available?",
         "When will Apple iPhone 16 Pro Max Smartphone be restocked?",
-        "When will Samsung Galaxy S25 Ultra Smartphone be restocked?",
+        "When will Samsung Galaxy S25 Ultra Smartphone be restocked?", ]
 
