@@ -87,18 +87,21 @@ def check_inventory(product_name: str, quantity: int = 1) -> Dict[str, Any]:
     }
 
 #  API endpoint
-# Product Availability API - Returns the stock quantity and price of products, looked up by name. 
+# Product Availability API - Returns the stock quantity and price of products, looked up by name or product id.
+# With a quantity, it also says whether enough units are in stock.
 # Endpoint: GET {LARAVEL_API_URL}/api/ai/products/availability
 
 
-# Parameters: Required   Description
-# name:        Yes       Product name, 2–255 characters. An exact name is matched first; otherwise products whose name contains 
-#                        the text are returned.                                                                                
-# limit:       No        Maximum number of results, 1–20 (default 5).
+# Parameters:  Required                  Description
+# name:        Yes, if no product_id     Product name, 2-255 characters. An exact name is matched first; otherwise similar names
+#                                        are returned (spelling mistakes and plurals are tolerated).
+# product_id:  Yes, if no name           Product id (e.g. from an earlier search). Returns that one product.
+# quantity:    No                        How many units the customer wants, 1-1000. Adds requested_quantity and enough_in_stock.
+# limit:       No                        Maximum number of results for a name search, 1-20 (default 5).
 # 
 
   
-# See two examples below:
+# See three examples below:
 #
 # params = {"name": "Nike Summer Cotton T-Shirt"}   
 # response = requests.get(
@@ -133,6 +136,7 @@ def check_inventory(product_name: str, quantity: int = 1) -> Dict[str, Any]:
 # - found: false if no product matches (data is then empty).
 # - match_type: exact, partial (the name only partly matched, so confirm with the user) or none.
 # - current_price: the price the customer pays now (the offer price when a sale is active).
+# - requested_quantity, enough_in_stock: only present when quantity is sent; enough_in_stock is true when qty >= quantity.
 
 
 
@@ -213,4 +217,37 @@ def check_inventory(product_name: str, quantity: int = 1) -> Dict[str, Any]:
 #             "url": "https://...../product?product=sony-god-of-war-ps2-chains-of-olympus-disc-2008"
 #         }
 #     ]
+# }
+
+
+# params = {"product_id": 157, "quantity": 10}
+# response = requests.get(
+#     f"{LARAVEL_API_URL}/api/ai/products/availability",
+#     params=params,
+#     headers={"Accept": "application/json"},
+#     timeout=10,
+# )
+# jsonResponse = response.json()
+
+# jsonResponse will look like this:
+# jsonResponse
+# {
+#     "success": true,
+#     "query": {"product_id": 157, "quantity": 10},
+#     "found": true,
+#     "match_type": "exact",
+#     "count": 1,
+#     "data": [{
+#         "id": 157,
+#         "name": "Takis Fuego Rolled Tortilla Chips",
+#         "qty": 4,
+#         "in_stock": true,
+#         "price": 4,
+#         "offer_price": 3,
+#         "is_on_sale": false,
+#         "current_price": 4,
+#         "url": "https://...../product?product=takis-fuego-rolled-tortilla-chips",
+#         "requested_quantity": 10,
+#         "enough_in_stock": false
+#     }]
 # }
