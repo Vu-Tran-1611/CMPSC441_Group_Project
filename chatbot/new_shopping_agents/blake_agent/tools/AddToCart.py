@@ -23,74 +23,56 @@ def add_to_cart(
     variants: Optional[Dict[str, str]] = None
 ) -> str:
     """
-    Retrieve the current shopper's shopping cart and its contents.
+    Add a product to the current shopper's shopping cart.
 
-    This tool sends a request to the store's cart API to retrieve
-    the shopping cart belonging to the currently authenticated user.
+    This tool sends a request to the store's cart API to add a product
+    to the authenticated user's shopping cart.
 
-    PURPOSE:
-    - Use this tool when the shopper wants to view or check their cart.
-    - Use this tool when the shopper asks what items are currently
-      in their cart.
-    - Use this tool when the shopper wants to know their cart total,
-      item quantities, or product prices.
-    - Use this tool before removing an item if the cart_item_id
-      of that item is not already known.
-    - Use this tool to verify cart contents after adding or removing
-      products.
+    PRODUCT IDENTIFICATION:
+    - You must provide either a product_id or a product name.
+    - Use product_id when the exact product ID is known.
+    - Otherwise, provide the product's name.
+    - Do not provide both product_id and name.
+    - Product names should match the name used by the store.
+    - If multiple products match the provided name, the API will
+      return possible matches instead of adding an uncertain product.
 
-    CART INFORMATION:
-    - The response includes the number of different cart items.
-    - The response includes the total quantity of all products.
-    - The response includes the cart subtotal.
-    - The response includes a list of products currently in the cart.
+    QUANTITY:
+    - The quantity parameter specifies how many units to add.
+    - If no quantity is provided, the default is 1.
+    - Quantity must be between 1 and 100.
+    - The requested quantity cannot exceed the available stock.
+    - If there is insufficient stock, the API will return an error
+      indicating how many units are available.
 
-    PRODUCT INFORMATION:
-    Each cart item may include:
-    - cart_item_id: The unique ID of the specific item in the cart.
-    - product_id: The store's ID for the product.
-    - name: The product's name.
-    - variants: Selected product options, such as color or size.
-    - quantity: The number of units of the product in the cart.
-    - unit_price: The price of one unit, including applicable
-      variant pricing.
-    - line_total: The total price for that cart item.
-    - in_stock_qty: The currently available stock quantity.
-    - image_url: A link to the product image.
-    - url: A link to the product's store page.
-
-    IMPORTANT CART ITEM IDENTIFIERS:
-    - cart_item_id identifies a specific row in the shopping cart.
-    - product_id identifies the product in the store catalog.
-    - These IDs are not interchangeable.
-    - Use cart_item_id when removing an item from the cart.
-    - A product may appear in multiple cart rows if it has
-      different variants.
-
-    EMPTY CART:
-    - If the shopper's cart is empty, the API returns an empty
-      items list and a count of zero.
-    - Inform the shopper that their cart is empty.
-    - Do not invent or assume that products are in the cart.
+    PRODUCT VARIANTS:
+    - Some products require additional options called variants.
+    - Common variants include color and size.
+    - Variants must be provided as a dictionary.
+    - Example: {"color": "Blue", "size": "M: 46kg-55kg"}
+    - Variant values should match the options offered by the store.
+    - Variant matching is case-insensitive.
+    - If a product requires variants and they are missing or invalid,
+      the API will return the available variant options.
+    - Do not guess missing variant selections. Ask the shopper
+      to choose from the available options.
 
     API RESPONSE:
-    - A successful response contains the cart contents and totals.
-    - The response should be used as the source of truth for
-      the shopper's current cart.
-    - If the API returns an error, explain that the cart could
-      not be retrieved.
-    - If authentication fails, the cart token may have expired
-      or may be invalid.
+    - A successful request returns the added cart item and updated
+      cart information.
+    - The response includes product information, quantity, pricing,
+      and cart totals.
+    - If the product cannot be found, is unavailable, or has
+      insufficient stock, the API returns an error.
+    - If the product name matches multiple products, the API returns
+      candidate products so the shopper can clarify which one they want.
 
     IMPORTANT:
-    - Only report products and prices that are actually returned
-      by the API.
-    - Do not make assumptions about cart contents.
-    - Do not claim the cart was retrieved successfully if the
-      API request failed.
-    - Use the returned cart information when answering questions
-      about the shopper's current cart.
-    """
+    - Only report that a product was added after receiving a
+      successful response from the API.
+    - If the API returns an error, explain the error to the shopper.
+    - Never claim an item was added if the request failed.
+      """
 
     # Make sure a product ID or name was provided
     if product_id is None and not name:
@@ -150,4 +132,3 @@ def add_to_cart(
 
     except ValueError:
         return "Error: The cart API returned an invalid JSON response."
-
